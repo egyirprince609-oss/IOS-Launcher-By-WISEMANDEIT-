@@ -6,51 +6,118 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-experience-engine-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-debug-apk:
-    name: Compile Android debug APK
+    name: Build Android debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
+
     steps:
       - name: Check out existing Android project
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-      - name: Install Android SDK platform and build tools required by this project
+      - name: Install Android 17 (API 37) preview SDK
+        shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install 'platforms;android-37' 'build-tools;36.0.0'
-
-      - name: Create the local debug signing key required by the project
-        run: |
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -noprompt -v \
-              -keystore debug.keystore \
-              -storetype JKS \
-              -storepass android \
-              -keypass android \
-              -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname 'CN=Android Debug,O=Android,C=US'
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "::error::Android SDK location was not configured."
+            exit 1
           fi
 
-      - name: Build the debug APK using the repository Gradle wrapper
-        run: |
-          chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --licenses >/dev/null
 
-      - name: Upload the generated APK
-        uses: actions/upload-artifact@v7
+          # API 37 is made available through the Android 17 preview channel.
+          # The previous workflow tried the default channel and could not find it.
+          sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --install \
+            'platforms;android-37' \
+            'build-tools;37.0.0' \
+            'platform-tools'
+
+          test -s "$SDK_ROOT/platforms/android-37/android.jar" || {
+            echo "::error::Android API 37 platform installation did not produce android.jar."
+            exit 1
+          }
+
+          echo "Android API 37 SDK installation verified."
+
+      - name: Verify existing Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            settings.gradle.kts
+            build.gradle.kts
+            gradle/wrapper/gradle-wrapper.properties
+            gradle/wrapper/gradle-wrapper.jar
+            app/build.gradle.kts
+            app/src/main/AndroidManifest.xml
+          )
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Required Android project file is missing: $file"
+              exit 1
+            fi
+          done
+          echo "Project structure verified."
+
+      - name: Create the debug signing key required by this project
+        shell: bash
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -noprompt -v \
+            -keystore debug.keystore \
+            -storetype JKS \
+            -storepass android \
+            -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname 'CN=Android Debug,O=Android,C=US'
+
+      - name: Build debug APK using the project's Gradle wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace --console=plain :app:assembleDebug
+
+      - name: Locate and verify APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          if [[ -z "$APK" || ! -s "$APK" ]]; then
+            echo "::error::No APK was found under app/build/outputs/apk."
+            find app/build/outputs -maxdepth 6 -type f -print 2>/dev/null || true
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "APK generated: $APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+
+      - name: Upload installable debug APK
+        uses: actions/upload-artifact@v4
         with:
           name: iOS-Experience-Engine-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           retention-days: 14
