@@ -1,0 +1,6 @@
+{
+  "name": "iOS Experience Engine",
+  "description": "Your Android device, redesigned with an iOS-inspired experience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

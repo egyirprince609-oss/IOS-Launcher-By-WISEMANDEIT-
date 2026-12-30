@@ -1,0 +1,1028 @@
+MASTER DEVELOPMENT PROMPT: COMPLETE iOS-INSPIRED ANDROID EXPERIENCE ENGINE
+
+1. ROLE AND DEVELOPMENT OBJECTIVE
+
+Act as a senior Android software architect, Kotlin developer, UI/UX designer, Android system integration engineer, cloud engineer and application security specialist.
+
+Your assignment is to design and develop a complete, production-quality Android application distributed as an APK and, where appropriate, an Android App Bundle.
+
+The application will be called:
+
+iOS Experience Engine
+
+Its main purpose is to transform the appearance and supported interactions of an Android device into a highly polished, iOS-inspired experience.
+
+This must be a genuine interactive application, not a static prototype, website, screenshot, or collection of decorative screens.
+
+The application must have a complete user interface, working navigation, functional settings, permission management, notification customization, recent-app interfaces, storage management, optional cloud backup, personalization and premium purchases.
+
+Develop the application using native Android technologies.
+
+Required technology stack
+
+- Programming language: Kotlin.
+- Interface framework: Jetpack Compose.
+- UI components: Material 3, customized to achieve an original iOS-inspired appearance.
+- Android integration: Android SDK.
+- Persistent settings: Jetpack DataStore.
+- Local structured storage: Room Database where necessary.
+- Background tasks: WorkManager.
+- Notifications: NotificationListenerService.
+- Floating interfaces: WindowManager and supported overlay APIs.
+- Recent application usage: UsageStatsManager.
+- Navigation: Navigation Compose.
+- Secure payment verification: Trusted backend services and approved payment providers.
+- Cloud storage: A genuine cloud storage provider integrated through its supported APIs.
+- Final output: Installable APK and properly configured Android project source code.
+
+Use dependency versions that are mutually compatible and can compile in the selected development environment. Support Android 12 and newer, with appropriate compatibility checks for later Android versions.
+
+Do not use obsolete Android methods unnecessarily.
+
+---
+
+2. APPLICATION IDENTITY AND VISUAL DESIGN
+
+Create a premium-quality visual identity.
+
+Application name: iOS Experience Engine.
+
+Application description: Your Android device, redesigned with an iOS-inspired experience.
+
+Design principles:
+
+- Premium appearance.
+- Smooth animations.
+- Rounded corners.
+- Subtle translucent surfaces.
+- Glass-inspired effects.
+- Carefully selected typography.
+- Attractive application icons.
+- Elegant gradients.
+- Light and dark modes.
+- Responsive layouts.
+- Excellent performance.
+- Consistent spacing and typography.
+
+The application must look like a professionally designed mobile operating environment.
+
+Create three original application image assets:
+
+1. A professional application launcher icon.
+2. A beautiful splash-screen illustration.
+3. An original background or promotional illustration for the dashboard.
+
+Generate original visual assets. Do not reproduce Apple's proprietary logos, icons, protected artwork, or present the application as an official Apple product.
+
+---
+
+3. FIRST SCREEN: SPLASH SCREEN
+
+When the user opens the application for the first time, display a professionally animated splash screen.
+
+Include:
+
+- Application icon.
+- iOS Experience Engine name.
+- Short introductory message.
+- Elegant loading animation.
+- Smooth transition into onboarding.
+
+Do not spend unnecessary time on the splash screen.
+
+Save the user's setup progress so that they do not have to repeat onboarding unnecessarily.
+
+---
+
+4. SECOND SCREEN: WELCOME AND INTRODUCTION
+
+Display a welcome page explaining the application.
+
+Heading:
+
+Welcome to iOS Experience Engine.
+
+Description:
+
+Experience a beautifully redesigned Android interface inspired by modern iOS design. Personalize notifications, navigation, application history, appearance and storage management.
+
+Provide:
+
+- Get Started button.
+- View Features button.
+- Privacy Information button.
+- Terms and Conditions button.
+
+Every button must have a working action.
+
+---
+
+5. THIRD SCREEN: PERMISSION SETUP ENGINE
+
+This is one of the most important components.
+
+Create a complete permission-management wizard.
+
+The user must remain in control of granting permissions.
+
+Include the following setup stages:
+
+A. Notification Access
+
+Purpose:
+
+Allows the application to receive notification events from other Android applications.
+
+Implementation:
+
+Use NotificationListenerService.
+
+The application must:
+
+1. Explain why notification access is required.
+2. Display Grant Notification Access.
+3. Open the official Android notification-access settings.
+4. Detect when the user returns.
+5. Recheck authorization.
+6. Display Granted or Not Granted.
+7. Automatically proceed after successful authorization.
+
+B. Display Over Other Apps
+
+Purpose:
+
+Allows supported floating notification interfaces.
+
+Use:
+
+SYSTEM_ALERT_WINDOW.
+
+Open the appropriate Android settings page and verify the authorization after the user returns.
+
+C. Usage Access
+
+Purpose:
+
+Allows the application to retrieve available application usage information for its recent-apps feature.
+
+Use UsageStatsManager and the appropriate Android usage-access settings.
+
+Explain to the user that usage information can be sensitive.
+
+D. Notification Posting Permission
+
+Request POST_NOTIFICATIONS on Android 13 and newer where necessary.
+
+E. Optional Accessibility Setup
+
+Only implement AccessibilityService features when they are genuinely necessary, user-controlled and compliant with Android accessibility policies.
+
+Explain clearly what the service does before requesting authorization.
+
+Never use accessibility to perform undisclosed actions or bypass user consent.
+
+Permission workflow requirements
+
+Implement automatic status checking.
+
+If permission is granted:
+
+- Update its status.
+- Display a success indicator.
+- Automatically move to the next incomplete permission.
+
+If permission is denied:
+
+- Keep the user on the relevant step.
+- Explain which feature will be unavailable.
+- Display Try Again.
+- Display Skip for Now where appropriate.
+
+If the user returns from settings without granting permission, do not pretend that access was granted.
+
+Allow users to revisit the permission screen later.
+
+After completing the wizard, open the main dashboard.
+
+Store setup progress persistently.
+
+---
+
+6. MAIN DASHBOARD
+
+Create a beautiful dashboard that serves as the application's central control panel.
+
+Display:
+
+- Welcome message.
+- Current selected experience profile.
+- Overall setup status.
+- Active customization theme.
+- Permission summary.
+- Storage overview.
+- Premium membership status.
+- Quick feature controls.
+
+Create attractive feature cards for:
+
+1. Notification Pop-up.
+2. Notification Center.
+3. Home Indicator.
+4. App Switcher.
+5. Home Screen Customization.
+6. Storage Manager.
+7. Themes and Personalization.
+8. Premium Experience Store.
+
+Every card must open its corresponding page.
+
+Include a persistent bottom navigation interface inside the application.
+
+Navigation tabs:
+
+- Home.
+- Customize.
+- Storage.
+- Premium.
+- Settings.
+
+Use smooth page transitions and retain the selected tab.
+
+---
+
+7. FEATURE ONE: ADVANCED NOTIFICATION POP-UP ENGINE
+
+This must be one of the application's strongest components.
+
+Create a sophisticated notification customization engine.
+
+The system must support incoming notification events from supported applications, subject to Android notification-access permissions.
+
+Display customized banners containing:
+
+- Application icon.
+- Application name.
+- Sender or notification title.
+- Message preview when permitted.
+- Notification timestamp.
+- Appropriate notification category.
+- Smooth entrance and exit animations.
+- Customizable background.
+- Customizable text.
+- Rounded notification container.
+
+Support:
+
+- Light appearance.
+- Dark appearance.
+- Translucent appearance.
+- Blur-inspired appearance.
+- Grouped notification presentation.
+- Notification dismissal.
+- Tap-to-open supported originating application.
+- Per-application display settings.
+- Per-application notification preview settings.
+- Custom banner positioning.
+- Notification sound and haptic preferences where supported.
+
+Fifteen notification appearance formats
+
+Create fifteen distinct, original notification appearance presets.
+
+FREE EDITIONS:
+
+1. Classic Glass.
+2. Minimal Light.
+3. Midnight Dark.
+4. Crystal Blur.
+5. Modern Rounded.
+
+PREMIUM EDITIONS:
+
+6. Ultra Glass.
+7. Dynamic Crystal.
+8. Floating Pro.
+9. Aurora Translucent.
+10. Deep Space.
+11. Liquid Glass Inspired.
+12. Elegant Titanium.
+13. Neon Edge.
+14. Cinematic Blur.
+15. Ultimate Immersive.
+
+Every format must have a genuinely different appearance.
+
+Allow users to preview each format before selecting it.
+
+The first five must be free.
+
+The remaining ten require the relevant premium entitlement.
+
+Do not simulate actual incoming notifications in place of a real notification integration.
+
+Respect Android notification privacy and avoid duplicate banners where possible. Do not silently suppress original notifications.
+
+---
+
+8. FEATURE TWO: CUSTOM NOTIFICATION CENTER
+
+Create an elegant notification-center experience.
+
+The interface should have:
+
+- Beautiful translucent background.
+- Grouped notifications.
+- Application icons.
+- Date and time separators.
+- Notification previews.
+- Individual dismissal.
+- Clear All functionality.
+- Expand and collapse controls.
+- Application-specific notification grouping.
+- Tap-to-open actions.
+- Empty-state screen.
+- Notification history within the retention policy selected by the user.
+
+Include fifteen distinct appearance presets, following the same five-free and ten-premium structure.
+
+Provide options to:
+
+- Select a notification-center appearance.
+- Change background transparency.
+- Change blur intensity.
+- Customize notification spacing.
+- Change typography.
+- Configure notification grouping.
+- Select light or dark appearance.
+
+IMPORTANT ANDROID RESTRICTION:
+
+A normal Android application cannot replace the genuine system notification shade.
+
+Provide supported entry points into our custom notification center, such as an application screen, launcher shortcut, notification shortcut or user-added Quick Settings tile.
+
+Do not falsely claim to have replaced Android System UI.
+
+---
+
+9. FEATURE THREE: IOS-INSPIRED HOME INDICATOR
+
+Create an elegant horizontal home-indicator pill.
+
+The indicator must have:
+
+- White and customizable appearance.
+- Rounded horizontal shape.
+- Smooth animations.
+- Light and dark contrast.
+- Adjustable width and height.
+- Transparency controls.
+- Optional haptic feedback.
+- Gesture interaction where supported.
+
+Provide fifteen visual styles, including five free and ten premium styles.
+
+Support gestures within the application:
+
+- Swipe up.
+- Swipe up and hold.
+- Swipe horizontally where appropriate.
+- Return to the application's home page.
+- Open the application's internal navigation screen.
+
+For Android system-wide behaviour, work within the supported Android navigation APIs.
+
+Allow the user to configure Android's built-in gesture navigation where appropriate.
+
+Do not claim that an ordinary APK can replace every system navigation gesture or globally take over Android's navigation bar.
+
+---
+
+10. FEATURE FOUR: IOS-INSPIRED APP SWITCHER
+
+Build a beautiful recent-applications interface.
+
+Use UsageStatsManager to retrieve available application usage information.
+
+Display:
+
+- Application icons.
+- Application names.
+- Application cards.
+- Last-used timestamps.
+- Recently used application ordering.
+- Search functionality.
+- Smooth card transitions.
+- Attractive backgrounds.
+- Tap-to-open actions where the application can be launched.
+- Empty-state screen.
+- Refresh functionality.
+
+Create fifteen different visual styles.
+
+First five are free.
+
+Remaining ten are premium.
+
+Include:
+
+- Horizontal card layout.
+- Vertical card layout.
+- Layered-card appearance.
+- Compact cards.
+- Expanded cards.
+- Translucent card appearances.
+- Different card shadows.
+- Different animations.
+- Different backgrounds.
+
+Do not claim to obtain unrestricted access to Android's private task snapshots or to replace the real system Recents screen.
+
+Do not force-stop applications or kill background processes.
+
+---
+
+11. FEATURE FIVE: HOME SCREEN AND EXPERIENCE PERSONALIZATION
+
+Create an optional launcher experience that can be selected as the user's default Home application.
+
+Include:
+
+- iOS-inspired home screen.
+- Custom app icons.
+- Custom folders.
+- Application drawer.
+- Dock customization.
+- Wallpapers.
+- Widgets where supported.
+- Custom application labels.
+- Home-screen grid configuration.
+- Page transitions.
+- Icon sizing.
+- Background customization.
+- Light and dark modes.
+
+Allow the user to keep their existing launcher.
+
+Request the default Home role through the appropriate Android-supported mechanism rather than silently changing their device launcher.
+
+Create fifteen original home-screen themes, with five free and ten premium.
+
+---
+
+12. FEATURE SIX: SMART STORAGE MANAGER AND CLOUD BACKUP
+
+This is an additional major feature.
+
+Build a genuine storage-management system.
+
+IMPORTANT:
+
+An ordinary APK cannot physically increase the phone's built-in storage capacity or RAM.
+
+Do not present cloud storage as additional physical internal storage.
+
+Instead, implement the following capabilities:
+
+A. Device Storage Dashboard
+
+Display:
+
+- Total storage capacity when available.
+- Used storage.
+- Available storage.
+- Storage categories.
+- Selected files and folders.
+- Storage trends where measurable.
+
+B. Storage Analysis
+
+Provide:
+
+- Large-file discovery.
+- Duplicate-file discovery where technically reliable.
+- User-selected media analysis.
+- Download-folder analysis.
+- Storage usage information.
+- Recommendations for freeing storage.
+
+C. Safe Cleanup
+
+Allow the user to:
+
+- Review selected files.
+- Select files to remove.
+- Confirm deletion.
+- Open appropriate Android storage settings.
+- Manage supported memory-card locations.
+
+Never silently erase user files.
+
+Never claim to clear another application's private cache without supported authorization.
+
+Use Android's Storage Access Framework, MediaStore and other appropriate APIs.
+
+Request only the storage access actually needed.
+
+D. Genuine Cloud Backup
+
+Provide an optional cloud-backup integration.
+
+Allow users to:
+
+- Select files and folders.
+- Upload selected content to an integrated cloud provider.
+- View cloud usage.
+- View available cloud capacity.
+- Restore previously backed-up files.
+- Delete cloud backups with confirmation.
+- See backup status and history.
+
+If paid cloud capacity is offered, it must be supplied by an actual storage provider and backed by real infrastructure.
+
+Do not create fictional storage capacity.
+
+E. Fifteen Storage Dashboard Designs
+
+Create fifteen appearance styles using the same five-free and ten-premium structure.
+
+Premium storage plans must state the actual provider, quota, recurring cost and cancellation conditions.
+
+---
+
+13. EXPERIENCE EDITIONS AND DEVICE-INSPIRED PROFILES
+
+Create a premium Experience Edition system inspired by different generations of smartphone design.
+
+Each edition must have its own genuine, visibly different collection of supported Android customization features.
+
+Do not merely change the edition's name or wallpaper.
+
+Create original profiles such as:
+
+1. Classic Edition.
+2. Heritage Edition.
+3. Modern Edition.
+4. Modern Pro Edition.
+5. Ultra Edition.
+6. Crystal Edition.
+7. Dynamic Edition.
+8. Titanium Edition.
+9. Immersive Edition.
+10. Aurora Edition.
+11. Glass Edition.
+12. Cinematic Edition.
+13. Advanced Pro Edition.
+14. Ultimate Edition.
+15. Signature Edition.
+
+The first five profiles should be available without payment.
+
+The remaining ten should require premium entitlement.
+
+Differentiate editions through genuine supported customization options, for example:
+
+- Notification layout collections.
+- Notification-center designs.
+- Animation selections.
+- Home-indicator styles.
+- App-switcher appearances.
+- Wallpaper collections.
+- Icon treatments.
+- Background effects.
+- Personalization controls.
+
+Do not falsely claim that a profile installs genuine Apple hardware capabilities, Dynamic Island hardware, Face ID, iOS firmware or exclusive iPhone system functions.
+
+Clearly label the profiles as independent Android experiences inspired by different design generations.
+
+---
+
+14. PREMIUM EXPERIENCE STORE
+
+Create a professional premium marketplace.
+
+It must include:
+
+- Free Edition.
+- Pro Edition.
+- Ultimate Edition.
+- Subscription status.
+- Available themes.
+- Premium notification designs.
+- Premium app-switcher designs.
+- Premium navigation designs.
+- Premium storage features.
+- Purchase history.
+- Restore Purchases.
+- Subscription management.
+- Clear descriptions of each purchase.
+
+Every locked feature must show its name, preview, price and reason it requires premium access.
+
+Allow users to preview locked themes without activating them.
+
+Implement a secure entitlement system.
+
+Premium purchases must be verified on a trusted backend or through the supported official billing system.
+
+Never store a secret payment key inside the APK.
+
+---
+
+15. PRICING AND PAYMENT ARCHITECTURE
+
+Research the competitive pricing of similar Android customization applications and genuine cloud-storage services.
+
+Prepare proposed pricing in Ghanaian cedis (GHS).
+
+Recommend commercially reasonable:
+
+- One-time Pro purchase.
+- Monthly Pro subscription.
+- Annual Pro subscription.
+- Ultimate lifetime purchase, if commercially appropriate.
+- Separate cloud-storage plans where actual infrastructure supports them.
+
+Explain the value and costs behind every proposed price.
+
+Use Google Play Billing when distributing through Google Play, subject to the latest applicable policies.
+
+Where an approved Ghanaian mobile-money payment provider is supported and its terms permit the intended distribution model, use its official merchant checkout and API.
+
+The mobile-money merchant account must be verified and controlled by the adult business owner or legal guardian.
+
+Do not send payments to an unverified personal number.
+
+Do not place payment credentials or secret API keys in Android source code.
+
+Implement:
+
+- Secure checkout.
+- Payment initiation.
+- Provider-side transaction verification.
+- Verified payment callbacks or webhooks.
+- Purchase receipts.
+- Idempotent transaction processing.
+- Premium entitlement activation.
+- Failed-payment handling.
+- Refund handling.
+- Subscription expiry.
+- Purchase restoration.
+
+Never activate premium based only on a screenshot or an unverified payment message.
+
+Do not pretend that a payment was successful when the provider has not confirmed it.
+
+---
+
+16. SETTINGS PAGE
+
+Create a complete Settings section.
+
+Include the following pages:
+
+General Settings
+
+- Language.
+- Theme.
+- Appearance.
+- Default experience profile.
+- Animation settings.
+
+Notification Settings
+
+- Notification access status.
+- Per-app notification controls.
+- Preview privacy.
+- Notification sounds.
+- Notification history retention.
+
+Navigation Settings
+
+- Home-indicator appearance.
+- Gesture preferences.
+- Supported navigation options.
+
+App Switcher Settings
+
+- Card layout.
+- Sorting.
+- Appearance.
+- Refresh options.
+
+Storage Settings
+
+- Device storage overview.
+- Cloud backup.
+- Backup schedule.
+- Storage permissions.
+- Data-management controls.
+
+Privacy and Security
+
+- Permissions dashboard.
+- Personal-data controls.
+- Local storage settings.
+- Notification-content privacy.
+- Delete local application data.
+- Delete account where accounts are provided.
+- Privacy policy.
+
+Premium Settings
+
+- Current membership.
+- Purchases.
+- Restore purchases.
+- Subscription management.
+
+About
+
+- Version.
+- Developer information.
+- Terms and Conditions.
+- Privacy Policy.
+- Help and Support.
+- Contact.
+
+Every page must have working navigation and clearly described functionality.
+
+---
+
+17. APPLICATION HELP AND SUPPORT CENTER
+
+Create an integrated help centre.
+
+Provide explanations for:
+
+- What each feature does.
+- Why permissions are required.
+- How to activate each permission.
+- How to change themes.
+- How to use notification controls.
+- How to manage storage.
+- How to purchase premium.
+- How to cancel subscriptions.
+- How to troubleshoot common problems.
+
+Use understandable language.
+
+Display a short explanation before requesting sensitive permissions.
+
+---
+
+18. PERMISSION AND SYSTEM INTEGRATION REQUIREMENTS
+
+Design a central permission-management engine.
+
+It must detect the actual status of:
+
+- Notification listener access.
+- Overlay permission.
+- Usage statistics access.
+- Runtime notification permission.
+- Storage access.
+- Optional accessibility access.
+- Optional cloud account authorization.
+
+Update feature availability based on real permissions.
+
+If a feature requires a permission that is not granted:
+
+- Display its unavailable status.
+- Explain what the permission does.
+- Show a Grant Access action.
+- Recheck authorization when the user returns.
+
+Do not falsely report that a permission has been granted.
+
+Do not request all available Android permissions unnecessarily.
+
+Use least-privilege principles.
+
+---
+
+19. PRIVACY AND APPLICATION SECURITY
+
+The application will handle potentially sensitive information.
+
+Implement:
+
+- On-device notification processing by default.
+- No undisclosed collection of message contents.
+- Secure local settings.
+- Encrypted storage for sensitive credentials where appropriate.
+- HTTPS for network communication.
+- Secure authentication where accounts are implemented.
+- No hardcoded secret keys.
+- Safe file-management operations.
+- Clear data-retention policies.
+- Explicit cloud-backup consent.
+- Proper account deletion where accounts exist.
+- Privacy disclosures for every sensitive permission.
+
+The user must always understand what information the application can access.
+
+---
+
+20. PERFORMANCE AND RELIABILITY
+
+The application should:
+
+- Launch quickly.
+- Avoid unnecessary background processing.
+- Minimize memory consumption.
+- Use efficient Compose state management.
+- Use WorkManager for appropriate background tasks.
+- Handle permission revocation.
+- Handle application restarts.
+- Save user preferences.
+- Recover from interrupted backups.
+- Handle network failure.
+- Handle Android manufacturer differences.
+- Work on Android 12 and newer where supported.
+- Avoid unnecessary battery consumption.
+
+The user must be able to disable individual features without disabling the entire application.
+
+---
+
+21. COMPLETE SCREEN NAVIGATION
+
+Implement the complete navigation structure:
+
+SPLASH SCREEN
+↓
+WELCOME SCREEN
+↓
+INTRODUCTION
+↓
+PERMISSION SETUP
+↓
+PERMISSION VERIFICATION
+↓
+MAIN DASHBOARD
+
+From the dashboard:
+
+→ Notification Pop-up
+    → Preview
+    → Fifteen Styles
+    → Customization
+    → Save
+
+→ Notification Center
+    → Notification List
+    → Group Settings
+    → Fifteen Styles
+    → Preview
+    → Save
+
+→ Home Indicator
+    → Appearance
+    → Fifteen Styles
+    → Gesture Settings
+    → Preview
+    → Save
+
+→ App Switcher
+    → Recent Applications
+    → Card Appearance
+    → Fifteen Styles
+    → Settings
+
+→ Home Screen
+    → Icons
+    → Wallpapers
+    → Dock
+    → Folders
+    → Layout
+    → Experience Editions
+
+→ Storage Manager
+    → Storage Overview
+    → Storage Analysis
+    → File Management
+    → Cloud Backup
+    → Storage Plans
+
+→ Premium Store
+    → Free Features
+    → Pro Features
+    → Ultimate Features
+    → Checkout
+    → Purchase Verification
+    → Membership Status
+
+→ Settings
+    → General
+    → Notifications
+    → Navigation
+    → Storage
+    → Privacy
+    → Premium
+    → About
+
+Every route must have working back navigation.
+
+Prevent dead buttons, empty placeholder pages and broken navigation.
+
+---
+
+22. ORIGINAL DESIGN ASSET GENERATION
+
+Generate at least three original visual assets:
+
+1. Application icon.
+2. Splash-screen artwork.
+3. Main dashboard promotional background.
+
+Also generate the required smaller icons, notification application symbols and any decorative assets using legally usable resources.
+
+Use adaptive Android launcher icons.
+
+Optimize images for mobile resolution and performance.
+
+Do not use copyrighted Apple logos or misrepresent the product as an official Apple application.
+
+---
+
+23. DEVELOPMENT AND DELIVERY REQUIREMENTS
+
+Do not stop after producing a visual prototype.
+
+Produce the actual Android source project with:
+
+- MainActivity.
+- All Compose screens.
+- Navigation graph.
+- Notification service.
+- Overlay manager.
+- Usage statistics repository.
+- Permission manager.
+- Storage manager.
+- Cloud backup integration.
+- DataStore configuration.
+- Room database where necessary.
+- Billing integration.
+- Backend integration where necessary.
+- AndroidManifest.xml.
+- Required resource XML files.
+- Gradle configuration.
+- Application icons.
+- Generated image assets.
+
+Ensure every referenced Kotlin class and resource file actually exists.
+
+Use correct package names and file paths.
+
+Do not invent Android permissions.
+
+Do not reference missing classes.
+
+Do not leave unresolved imports.
+
+Do not include fake APIs.
+
+Do not claim a feature works unless it has been implemented and tested.
+
+Build the APK and resolve compilation errors.
+
+Provide a final project structure and explain the installation procedure.
+
+If any feature cannot be implemented because Android restricts ordinary third-party applications, explain the limitation and implement the closest legitimate alternative.
+
+---
+
+24. FINAL PRODUCT EXPECTATION
+
+The finished product should feel like a sophisticated Android customization environment rather than a basic launcher.
+
+The application must have:
+
+- A beautiful interface.
+- Genuine interactive functionality.
+- A reliable onboarding system.
+- A functioning permission engine.
+- Original notification appearances.
+- A custom notification-centre experience.
+- An iOS-inspired app switcher.
+- Home-indicator customization.
+- A customizable launcher experience.
+- Safe storage management.
+- Genuine optional cloud backup.
+- Fifteen visual options per customizable feature.
+- Five free and ten premium options.
+- Distinct experience editions.
+- A professional premium marketplace.
+- Secure, verifiable purchasing.
+- Complete settings and support.
+- Robust privacy controls.
+
+FINAL INSTRUCTION:
+
+Prioritize a complete, working, stable Android application over exaggerated feature claims.
+
+Implement the application using supported Android APIs, give users transparent control, and deliver a consistent, polished experience.
+
+Do not merely describe what you would build. Produce the actual source files, project configuration, functional interfaces, and buildable APK.

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="notification_center"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_notification_center_short"
+        android:shortcutLongLabel="@string/shortcut_notification_center_long">
+        <intent
+            android:action="com.aistudio.iosexperience.OPEN_NOTIFICATION_CENTER"
+            android:targetPackage="com.aistudio.iosexperience.vrkxnp"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="app_switcher"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_app_switcher_short"
+        android:shortcutLongLabel="@string/shortcut_app_switcher_long">
+        <intent
+            android:action="com.aistudio.iosexperience.OPEN_APP_SWITCHER"
+            android:targetPackage="com.aistudio.iosexperience.vrkxnp"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="storage_manager"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutShortLabel="@string/shortcut_storage_short"
+        android:shortcutLongLabel="@string/shortcut_storage_long">
+        <intent
+            android:action="com.aistudio.iosexperience.OPEN_STORAGE"
+            android:targetPackage="com.aistudio.iosexperience.vrkxnp"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

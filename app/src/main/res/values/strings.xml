@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">iOS Experience Engine</string>
+    <string name="app_tagline">Your Android device, redesigned with an iOS-inspired experience.</string>
+    <string name="welcome_heading">Welcome to iOS Experience Engine</string>
+    <string name="welcome_description">Experience a beautifully redesigned Android interface inspired by modern iOS design. Personalize notifications, navigation, application history, appearance and storage management.</string>
+    <string name="notification_listener_label">iOS Experience Engine Notifications</string>
+    <string name="qs_tile_notification_center">Notification Center</string>
+    <string name="shortcut_notification_center_short">Notifications</string>
+    <string name="shortcut_notification_center_long">Open Custom Notification Center</string>
+    <string name="shortcut_app_switcher_short">App Switcher</string>
+    <string name="shortcut_app_switcher_long">Open Recent Apps Switcher</string>
+    <string name="shortcut_storage_short">Storage</string>
+    <string name="shortcut_storage_long">Open Smart Storage Manager</string>
+    <string name="launcher_activity_label">Experience Home</string>
+    <string name="overlay_channel_name">Experience Engine Service</string>
+    <string name="overlay_channel_desc">Optional status notifications and quick entry into the custom Notification Center.</string>
+</resources>
