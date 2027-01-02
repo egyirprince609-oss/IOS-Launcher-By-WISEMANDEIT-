@@ -86,6 +86,28 @@ jobs:
           echo "Android API 37 SDK verified:"
           ls -lh "$SDK_ROOT"/platforms/android-37*/android.jar
 
+      - name: Clean stale source files from earlier app versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          MANIFEST=".github/afripost-sources.txt"
+          if [[ ! -s "$MANIFEST" ]]; then
+            echo "No source manifest found; skipping stale-file cleanup."
+            exit 0
+          fi
+
+          removed=0
+          while IFS= read -r -d '' file; do
+            if ! grep -Fxq "$file" "$MANIFEST"; then
+              echo "Removing stale file: $file"
+              rm -f "$file"
+              removed=$((removed + 1))
+            fi
+          done < <(find app/src/main -type f -print0 | sort -z)
+
+          find app/src/main -type d -empty -delete || true
+          echo "Stale-file cleanup complete ($removed removed)."
+
       - name: Verify Android project structure
         shell: bash
         run: |
