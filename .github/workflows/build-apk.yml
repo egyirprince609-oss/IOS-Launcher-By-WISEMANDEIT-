@@ -23,11 +23,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: gradle
 
       - name: Set up Android SDK command-line tools
@@ -35,7 +35,7 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android SDK 37
+      - name: Install Android SDK 37.0
         shell: bash
         run: |
           set -euo pipefail
@@ -45,20 +45,46 @@ jobs:
             exit 1
           fi
 
-          # Avoid SIGPIPE failures from `yes` under pipefail
-          (yes || true) | sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --licenses >/dev/null 2>&1 || true
+          # Accept SDK licenses without tripping pipefail or spamming broken-pipe errors
+          set +o pipefail
+          yes 2>/dev/null | sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --licenses >/dev/null 2>&1 || true
+          set -o pipefail
 
+          # Refresh command-line tools metadata and resolve exact API 37 package IDs
+          # (Android 17 uses `platforms;android-37.0`, matching compileSdk release(37) { minorApiLevel = 0 }).
+          SDK_LIST="$(sdkmanager --sdk_root="$SDK_ROOT" --list --channel=3 2>/dev/null || true)"
+
+          PLATFORM_PKG="platforms;android-37.0"
+          if ! grep -qE '^[[:space:]]*platforms;android-37\.0([[:space:]]|$)' <<< "$SDK_LIST"; then
+            FOUND_PLATFORM="$(grep -oE 'platforms;android-37(\.[0-9]+)?' <<< "$SDK_LIST" | sort -V | tail -n 1 || true)"
+            if [[ -n "$FOUND_PLATFORM" ]]; then
+              PLATFORM_PKG="$FOUND_PLATFORM"
+            fi
+          fi
+
+          BUILD_TOOLS_PKG="build-tools;37.0.0"
+          if ! grep -qE '^[[:space:]]*build-tools;37\.0\.0([[:space:]]|$)' <<< "$SDK_LIST"; then
+            FOUND_BT="$(grep -oE 'build-tools;37\.[0-9]+\.[0-9]+' <<< "$SDK_LIST" | sort -V | tail -n 1 || true)"
+            if [[ -n "$FOUND_BT" ]]; then
+              BUILD_TOOLS_PKG="$FOUND_BT"
+            fi
+          fi
+
+          echo "Installing: $PLATFORM_PKG, $BUILD_TOOLS_PKG, platform-tools"
           sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --install \
-            'platforms;android-37' \
-            'build-tools;37.0.0' \
+            "$PLATFORM_PKG" \
+            "$BUILD_TOOLS_PKG" \
             'platform-tools'
 
-          test -s "$SDK_ROOT/platforms/android-37/android.jar" || {
+          if ! ls "$SDK_ROOT"/platforms/android-37*/android.jar >/dev/null 2>&1; then
             echo "::error::Android API 37 platform installation did not produce android.jar."
+            echo "Available API 37 packages:"
+            grep -E 'android-37|build-tools;37' <<< "$SDK_LIST" || true
             exit 1
-          }
+          fi
 
-          echo "Android API 37 SDK verified."
+          echo "Android API 37 SDK verified:"
+          ls -lh "$SDK_ROOT"/platforms/android-37*/android.jar
 
       - name: Verify Android project structure
         shell: bash
