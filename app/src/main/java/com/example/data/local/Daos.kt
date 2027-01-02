@@ -7,85 +7,64 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface NotificationDao {
-    @Query("SELECT * FROM captured_notifications WHERE isDismissed = 0 ORDER BY postTime DESC")
-    fun getActiveNotifications(): Flow<List<NotificationEntity>>
+interface ConnectedAccountDao {
+    @Query("SELECT * FROM connected_accounts")
+    fun observeAll(): Flow<List<ConnectedAccountEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertNotification(notification: NotificationEntity)
+    suspend fun upsert(account: ConnectedAccountEntity)
 
-    @Query("UPDATE captured_notifications SET isDismissed = 1 WHERE `key` = :key")
-    suspend fun dismissByKey(key: String)
-
-    @Query("UPDATE captured_notifications SET isDismissed = 1 WHERE packageName = :packageName")
-    suspend fun dismissByPackage(packageName: String)
-
-    @Query("UPDATE captured_notifications SET isDismissed = 1")
-    suspend fun clearAll()
-
-    @Query("DELETE FROM captured_notifications WHERE postTime < :cutoffMillis")
-    suspend fun pruneOlderThan(cutoffMillis: Long)
-
-    @Query("DELETE FROM captured_notifications")
-    suspend fun deleteAllHistory()
+    @Query("DELETE FROM connected_accounts WHERE platformId = :platformId")
+    suspend fun delete(platformId: String)
 }
 
 @Dao
-interface AppNotificationRuleDao {
-    @Query("SELECT * FROM app_notification_rules ORDER BY appName ASC")
-    fun getAllRules(): Flow<List<AppNotificationRuleEntity>>
-
-    @Query("SELECT * FROM app_notification_rules WHERE packageName = :packageName LIMIT 1")
-    suspend fun getRule(packageName: String): AppNotificationRuleEntity?
+interface SocialPostDao {
+    @Query("SELECT * FROM social_posts ORDER BY postedAt DESC")
+    fun observeAll(): Flow<List<SocialPostEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertRule(rule: AppNotificationRuleEntity)
+    suspend fun insert(post: SocialPostEntity): Long
 
-    @Query("DELETE FROM app_notification_rules")
-    suspend fun deleteAll()
+    @Query("DELETE FROM social_posts WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }
 
 @Dao
-interface LauncherFolderDao {
-    @Query("SELECT * FROM launcher_folders ORDER BY createdAt ASC")
-    fun getAllFolders(): Flow<List<LauncherFolderEntity>>
+interface PostMetricDao {
+    @Query("SELECT * FROM post_metrics ORDER BY lastUpdated DESC")
+    fun observeAll(): Flow<List<PostMetricEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertFolder(folder: LauncherFolderEntity)
+    suspend fun upsert(metric: PostMetricEntity)
 
-    @Query("DELETE FROM launcher_folders WHERE id = :id")
-    suspend fun deleteFolder(id: Int)
-
-    @Query("DELETE FROM launcher_folders")
-    suspend fun deleteAll()
+    @Query("DELETE FROM post_metrics WHERE postId = :postId")
+    suspend fun deleteForPost(postId: Int)
 }
 
 @Dao
-interface BackupRecordDao {
-    @Query("SELECT * FROM backup_records ORDER BY createdAt DESC")
-    fun getAllBackups(): Flow<List<BackupRecordEntity>>
+interface AfricaLeadDao {
+    @Query("SELECT * FROM africa_leads ORDER BY savedAt DESC")
+    fun observeAll(): Flow<List<AfricaLeadEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertRecord(record: BackupRecordEntity)
+    suspend fun upsert(lead: AfricaLeadEntity)
 
-    @Query("UPDATE backup_records SET status = :status WHERE id = :id")
+    @Query("UPDATE africa_leads SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: Int, status: String)
 
-    @Query("DELETE FROM backup_records WHERE id = :id")
-    suspend fun deleteRecord(id: Int)
-
-    @Query("DELETE FROM backup_records")
-    suspend fun deleteAll()
+    @Query("DELETE FROM africa_leads WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }
 
 @Dao
-interface PurchaseRecordDao {
-    @Query("SELECT * FROM purchase_records ORDER BY createdAt DESC")
-    fun getAllPurchases(): Flow<List<PurchaseRecordEntity>>
+interface StudioProjectDao {
+    @Query("SELECT * FROM studio_projects ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<StudioProjectEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertIfAbsent(record: PurchaseRecordEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(project: StudioProjectEntity)
 
-    @Query("DELETE FROM purchase_records")
-    suspend fun deleteAll()
+    @Query("DELETE FROM studio_projects WHERE id = :id")
+    suspend fun deleteById(id: Int)
 }

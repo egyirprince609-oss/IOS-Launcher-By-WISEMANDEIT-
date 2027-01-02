@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/app_icon_mark_1798601313705"
+        android:drawable="@drawable/afripost_icon_mark_1798859008522"
         android:gravity="center" />
 </layer-list>

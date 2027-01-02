@@ -1,6 +1,6 @@
 {
-  "name": "iOS Experience Engine",
-  "description": "Your Android device, redesigned with an iOS-inspired experience.",
+  "name": "AfriPost Studio",
+  "description": "Create graphics, edit photos and videos, share across social media, track post analytics, and find African video opportunities.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

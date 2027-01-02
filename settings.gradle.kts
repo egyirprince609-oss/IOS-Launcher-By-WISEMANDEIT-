@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "iOS Experience Engine"
+rootProject.name = "AfriPost Studio"
 
 include(":app")

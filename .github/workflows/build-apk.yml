@@ -1,54 +1,175 @@
-
 name: Build Android APK
 
 on:
   push:
     branches:
-      - main
-
+      - '**'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    name: Generate APK
+  build-apk:
+    name: Build & Publish AfriPost Studio APK
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
-      # 1. Download project source code
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      # 2. Install Java
-      - name: Set up Java
-        uses: actions/setup-java@v6
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      # 3. Install Android SDK tools
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
-      # 4. Configure Gradle
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+      - name: Install Android SDK 37
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "::error::Android SDK location was not configured."
+            exit 1
+          fi
 
-      # 5. Give Gradle permission to execute
-      - name: Make Gradle executable
-        run: chmod +x ./gradlew
+          # Avoid SIGPIPE failures from `yes` under pipefail
+          (yes || true) | sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --licenses >/dev/null 2>&1 || true
 
-      # 6. Compile Android application
-      - name: Build Debug APK
-        run: ./gradlew --no-daemon :app:assembleDebug
+          sdkmanager --sdk_root="$SDK_ROOT" --channel=3 --install \
+            'platforms;android-37' \
+            'build-tools;37.0.0' \
+            'platform-tools'
 
-      # 7. Upload generated APK
-      - name: Upload APK
+          test -s "$SDK_ROOT/platforms/android-37/android.jar" || {
+            echo "::error::Android API 37 platform installation did not produce android.jar."
+            exit 1
+          }
+
+          echo "Android API 37 SDK verified."
+
+      - name: Verify Android project structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            settings.gradle.kts
+            build.gradle.kts
+            gradle/wrapper/gradle-wrapper.properties
+            gradle/wrapper/gradle-wrapper.jar
+            app/build.gradle.kts
+            app/src/main/AndroidManifest.xml
+          )
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Required Android project file is missing: $file"
+              exit 1
+            fi
+          done
+          echo "Project structure verified."
+
+      - name: Prepare debug signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -s debug.keystore.base64 ]]; then
+            tr -d '\r\n ' < debug.keystore.base64 | base64 --decode > debug.keystore
+            echo "Decoded debug.keystore from debug.keystore.base64."
+          elif [[ ! -f debug.keystore ]]; then
+            keytool -genkeypair -noprompt \
+              -keystore debug.keystore \
+              -storetype JKS \
+              -storepass android \
+              -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname 'CN=Android Debug,O=Android,C=US'
+            echo "Generated a fresh debug.keystore for CI build."
+          fi
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace --console=plain :app:assembleDebug
+
+      - name: Prepare direct-download APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC_APK="$(find app/build/outputs/apk/debug -type f -name '*.apk' -print -quit)"
+          if [[ -z "$SRC_APK" || ! -s "$SRC_APK" ]]; then
+            SRC_APK="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
+          fi
+          if [[ -z "$SRC_APK" || ! -s "$SRC_APK" ]]; then
+            echo "::error::No APK was found under app/build/outputs/apk."
+            find app/build/outputs -maxdepth 6 -type f -print 2>/dev/null || true
+            exit 1
+          fi
+
+          OUT_APK="app/build/outputs/AfriPost-Studio-latest.apk"
+          cp "$SRC_APK" "$OUT_APK"
+          echo "path=$OUT_APK" >> "$GITHUB_OUTPUT"
+          echo "name=AfriPost-Studio-latest.apk" >> "$GITHUB_OUTPUT"
+          ls -lh "$OUT_APK"
+          sha256sum "$OUT_APK"
+
+      - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: '**/build/outputs/apk/**/*.apk'
+          name: AfriPost-Studio-APK
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Publish direct-download GitHub Release
+        id: release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="latest"
+          APK_PATH="${{ steps.apk.outputs.path }}"
+          NOTES="Automated Android APK build for AfriPost Studio (${GITHUB_SHA::7}). Tap AfriPost-Studio-latest.apk below to download directly to your phone."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_PATH" --clobber
+            gh release edit "$TAG" --title "AfriPost Studio (Latest APK)" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" "$APK_PATH" \
+              --title "AfriPost Studio (Latest APK)" \
+              --notes "$NOTES" \
+              --latest
+          fi
+
+          echo "url=https://github.com/${{ github.repository }}/releases/latest/download/${{ steps.apk.outputs.name }}" >> "$GITHUB_OUTPUT"
+
+      - name: Write download summary
+        shell: bash
+        run: |
+          {
+            echo "## AfriPost Studio APK Ready"
+            echo ""
+            if [[ -n "${{ steps.release.outputs.url }}" ]]; then
+              echo "- **Direct phone download:** [${{ steps.apk.outputs.name }}](${{ steps.release.outputs.url }})"
+              echo "- **Releases page:** https://github.com/${{ github.repository }}/releases/latest"
+            else
+              echo "- Download **AfriPost-Studio-APK** from the **Artifacts** section above (unzip it on your phone to install)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
